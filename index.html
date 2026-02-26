@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shapelab Studio</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #2d2d2d;
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 80px;
+      background: #fff;
+      border-bottom: 1px solid #ebebeb;
+      transition: box-shadow .25s;
+    }
+
+    .logo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .logo-wordmark {
+      border: 2.5px solid #2e38d4;
+      padding: 2px 7px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #2e38d4;
+      letter-spacing: 1px;
+    }
+    .logo-tagline {
+      font-size: 7px;
+      font-weight: 700;
+      color: #2e38d4;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    nav { display: flex; align-items: center; gap: 36px; }
+    nav a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #2d2d2d;
+      transition: color .2s;
+    }
+    nav a:hover { color: #2e38d4; }
+
+    .has-dropdown { position: relative; }
+    .has-dropdown > a {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .caret {
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #2d2d2d;
+      transition: transform .2s;
+    }
+    .has-dropdown:hover .caret { transform: rotate(180deg); }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      min-width: 200px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.1);
+      padding: 8px 0;
+      z-index: 999;
+    }
+    .has-dropdown:hover .dropdown { display: block; }
+    .dropdown a {
+      display: block;
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+    .dropdown a:hover { background: #f5f6ff; color: #2e38d4; }
+
+    .btn-login {
+      padding: 9px 22px;
+      border: 2px solid #2d2d2d;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d2d2d;
+      text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    .btn-login:hover { background: #2d2d2d; color: #fff; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 420px;
+      background: linear-gradient(155deg, #f6f7ff 0%, #f0f1fa 50%, #eef0ff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 80px 60px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #2e38d4;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 800;
+      color: #1a1a2e;
+      line-height: 1.2;
+      max-width: 700px;
+      margin-bottom: 20px;
+    }
+    .hero p {
+      font-size: 16px;
+      color: #666;
+      max-width: 520px;
+      margin-bottom: 36px;
+    }
+    .hero-cta {
+      display: inline-block;
+      padding: 14px 36px;
+      background: #2e38d4;
+      color: #fff;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .hero-cta:hover { background: #1f29b0; transform: translateY(-2px); }
+    .hero-divider {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ccc, transparent);
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ── WHO IS SHAPELAB FOR ── */
+    .section-who { padding: 90px 80px; }
+    .section-title {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 56px;
+    }
+
+    /* Illustration */
+    .illustration {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 70px;
+    }
+    .char {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .bubble {
+      padding: 5px 11px;
+      border-radius: 30px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      position: relative;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+    .b-pink   { background: #e83e6c; } .b-pink::after   { border-top: 7px solid #e83e6c; }
+    .b-orange { background: #f07830; } .b-orange::after { border-top: 7px solid #f07830; }
+    .b-green  { background: #42b883; } .b-green::after  { border-top: 7px solid #42b883; }
+    .b-blue   { background: #3a7bd5; } .b-blue::after   { border-top: 7px solid #3a7bd5; }
+    .b-purple { background: #8855cc; } .b-purple::after { border-top: 7px solid #8855cc; }
+    .b-teal   { background: #00a8a8; } .b-teal::after   { border-top: 7px solid #00a8a8; }
+    .b-coral  { background: #ff6b6b; } .b-coral::after  { border-top: 7px solid #ff6b6b; }
+
+    /* Simple SVG characters */
+    .char-svg { width: 64px; height: 80px; }
+
+    /* Audience list */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .aud-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #1a1a2e;
+      padding: 30px 30px 30px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .aud-desc {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.75;
+      padding: 30px 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .audience-grid > *:nth-last-child(-n+2) { border-bottom: none; }
+
+    /* ── COURSES ── */
+    .section-courses { padding: 90px 80px; background: #fafafa; }
+
+    .course-grid-lg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .course-grid-sm {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+
+    .card-img {
+      width: 100%;
+      height: 190px;
+      background: #d5d7e0;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img.sm { height: 145px; }
+    .card-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #c8cad8 25%, #bbbdc8 100%);
+    }
+
+    .card-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .card-body h3 { font-size: 17px; font-weight: 800; color: #1a1a2e; margin-bottom: 6px; }
+    .card-body.sm h3 { font-size: 15px; }
+    .card-subtitle { font-size: 12.5px; color: #999; margin-bottom: 12px; }
+    .card-desc { font-size: 13px; color: #666; line-height: 1.65; margin-bottom: 14px; }
+
+    .card-schedule { margin-bottom: 18px; }
+    .card-schedule p {
+      font-size: 12.5px;
+      color: #555;
+      padding: 5px 0;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      gap: 8px;
+    }
+    .card-schedule p:first-child { padding-top: 0; }
+    .card-schedule strong { font-weight: 700; color: #2d2d2d; }
+    .card-schedule .divider-col {
+      border-left: 1.5px solid #ccc;
+      margin: 0 2px;
+    }
+
+    .btn-card {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #b0b2be;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+      margin-top: auto;
+    }
+    .btn-card:hover { background: #8e90a0; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #1b2045;
+      color: #fff;
+      padding: 64px 80px 28px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1.4fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+
+    .footer-logo-wordmark {
+      border: 2.5px solid #fff;
+      padding: 2px 7px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 1px;
+      display: inline-block;
+    }
+    .footer-logo-tag {
+      font-size: 7px;
+      font-weight: 700;
+      color: rgba(255,255,255,.7);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 3px;
+      margin-bottom: 22px;
+    }
+
+    .footer-col h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .footer-col p {
+      font-size: 13px;
+      color: #9ba3c8;
+      line-height: 1.9;
+    }
+    .footer-col p strong { color: #fff; font-weight: 600; }
+    .footer-col a {
+      display: block;
+      font-size: 13px;
+      color: #9ba3c8;
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: #fff; }
+
+    .social-item {
+      display: flex !important;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px !important;
+    }
+    .s-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .s-fb { background: #1877f2; }
+    .s-li { background: #0a66c2; }
+    .s-yt { background: #ff0000; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #2d3565;
+      padding-top: 22px;
+      font-size: 12.5px;
+      color: #7a84ac;
+    }
+    .footer-bottom a { color: #7a84ac; text-decoration: none; }
+    .footer-bottom a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<header id="main-header">
+  <a href="#" class="logo">
+    <span class="logo-wordmark">SHAPE</span>
+    <span class="logo-tagline">SHAPELAB STUDIO</span>
+  </a>
+
+  <nav>
+    <a href="#">Giới thiệu</a>
+    <div class="has-dropdown">
+      <a href="#">Các khóa học <span class="caret"></span></a>
+      <div class="dropdown">
+        <a href="#">UI Foundation</a>
+        <a href="#">UX Foundation</a>
+        <a href="#">UX Psychology</a>
+        <a href="#">Data-Driven Design</a>
+        <a href="#">Automation</a>
+        <a href="#">Foundation</a>
+      </div>
+    </div>
+    <a href="#">Sản phẩm học viên</a>
+    <a href="#">Bài viết</a>
+  </nav>
+
+  <a href="#" class="btn-login">Đăng nhập</a>
+</header>
+
+<!-- ═══════════════════════════ HERO ════════════════════════════ -->
+<section class="hero">
+  <p class="hero-eyebrow">Design School · Vietnam</p>
+  <h1>Học thiết kế đúng cách, đúng người</h1>
+  <p>Shapelab cung cấp các khóa học thiết kế thực chiến từ cơ bản đến nâng cao, được dẫn dắt bởi các mentor giàu kinh nghiệm trong ngành.</p>
+  <a href="#" class="hero-cta">Khám phá khóa học</a>
+  <div class="hero-divider"></div>
+</section>
+
+<!-- ═════════════════════ WHO IS SHAPELAB FOR ════════════════════ -->
+<section class="section-who">
+  <div class="container">
+    <h2 class="section-title">Shapelab dành cho những ai?</h2>
+
+    <!-- Illustration row -->
+    <div class="illustration">
+
+      <!-- Character 1 -->
+      <div class="char">
+        <span class="bubble b-pink">Product Designer</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#f5e6d3" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="20" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="20" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M26 30 Q32 35 38 30" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#e83e6c" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="46" x2="18" y2="50" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="50" x2="58" y2="46" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="26" cy="19" r="1" fill="#fff"/>
+          <circle cx="38" cy="19" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 2 -->
+      <div class="char">
+        <span class="bubble b-orange">Sinh viên</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#fde8cc" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M28 31 Q32 34 36 31" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#f07830" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="48" x2="18" y2="52" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="52" x2="58" y2="48" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M22 14 Q32 6 42 14" stroke="#2d2d2d" stroke-width="2" fill="none"/>
+          <circle cx="26" cy="20" r="1" fill="#fff"/>
+          <circle cx="38" cy="20" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 3 -->
+      <div class="char">
+        <span class="bubble b-green">Thiết kế</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#d4edda" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M27 31 Q32 35 37 31" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#42b883" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="48" x2="18" y2="52" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="52" x2="58" y2="48" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="32" cy="55" r="5" fill="#fff" opacity=".4"/>
+          <circle cx="26" cy="20" r="1" fill="#fff"/>
+          <circle cx="38" cy="20" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 4 (laptop) -->
+      <div class="char">
+        <span class="bubble b-blue">Graphic Designer</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="20" r="15" fill="#d6e4ff" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="19" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="19" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M27 29 Q32 33 37 29" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="38" width="28" height="28" rx="10" fill="#3a7bd5" stroke="#2d2d2d" stroke-width="1.5"/>
+          <rect x="10" y="58" width="44" height="3" rx="2" fill="#2d2d2d"/>
+          <rect x="14" y="63" width="36" height="2" rx="1" fill="#2d2d2d"/>
+          <circle cx="26" cy="18" r="1" fill="#fff"/>
+          <circle cx="38" cy="18" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 5 -->
+      <div class="char">
+        <span class="bubble b-purple">PR/MKT Manager</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#ead6ff" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M26 29 Q32 25 38 29" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#8855cc" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="48" x2="18" y2="52" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="52" x2="58" y2="48" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="32" y1="46" x2="32" y2="62" stroke="#fff" stroke-width="1.5" opacity=".4"/>
+          <circle cx="26" cy="20" r="1" fill="#fff"/>
+          <circle cx="38" cy="20" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 6 (phone, saying NO) -->
+      <div class="char">
+        <span class="bubble b-teal">Designer</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#ccf0ec" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M27 29 Q32 33 37 29" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#00a8a8" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="50" x2="18" y2="52" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="52" x2="58" y2="50" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="26" cy="20" r="1" fill="#fff"/>
+          <circle cx="38" cy="20" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- Character 7 -->
+      <div class="char">
+        <span class="bubble b-coral">Trái ngành</span>
+        <svg class="char-svg" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="22" r="16" fill="#ffe0d8" stroke="#2d2d2d" stroke-width="1.5"/>
+          <ellipse cx="26" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <ellipse cx="38" cy="21" rx="2.5" ry="3" fill="#2d2d2d"/>
+          <path d="M27 31 Q32 35 37 31" stroke="#2d2d2d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <rect x="18" y="40" width="28" height="30" rx="10" fill="#ff6b6b" stroke="#2d2d2d" stroke-width="1.5"/>
+          <line x1="6" y1="48" x2="18" y2="52" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="46" y1="52" x2="58" y2="48" stroke="#2d2d2d" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="26" cy="20" r="1" fill="#fff"/>
+          <circle cx="38" cy="20" r="1" fill="#fff"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <!-- Audience descriptions -->
+    <div class="audience-grid">
+      <div class="aud-title">Graphics Designer</div>
+      <div class="aud-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae nisl viverra amet vitae orci faucibus non aliquam cursus id eget adipiscing velit tellus dui ac congue ipsum</div>
+
+      <div class="aud-title">UI-UX Designer</div>
+      <div class="aud-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae nisl viverra amet vitae orci faucibus non aliquam cursus id eget adipiscing velit tellus dui ac congue ipsum</div>
+
+      <div class="aud-title">Sinh viên , Học sinh</div>
+      <div class="aud-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae nisl viverra amet vitae orci faucibus non aliquam cursus id eget adipiscing velit tellus dui ac congue ipsum</div>
+
+      <div class="aud-title">Trái ngành</div>
+      <div class="aud-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae nisl viverra amet vitae orci faucibus non aliquam cursus id eget adipiscing velit tellus dui ac congue ipsum</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ COURSES ══════════════════════════ -->
+<section class="section-courses">
+  <div class="container">
+    <h2 class="section-title">Các khóa đào tạo tại Shapelab</h2>
+
+    <!-- Large 2-column cards -->
+    <div class="course-grid-lg">
+
+      <div class="card">
+        <div class="card-img"></div>
+        <div class="card-body">
+          <h3>Tư duy thiết kế đồ họa 2D</h3>
+          <p class="card-subtitle">Mentor ngắn hạn ...</p>
+          <div class="card-schedule">
+            <p>Học viên: <strong>5 người</strong></p>
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+          </div>
+          <button class="btn-card">Xem chi tiết</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img"></div>
+        <div class="card-body">
+          <h3>Mentor đồng hành 1:1</h3>
+          <p class="card-desc">Phương pháp học Design chuyên sâu, có Mentor đồng hành 1:1 suốt khóa học với thời gian và lộ trình được cá nhân hóa.</p>
+          <p class="card-subtitle">Học viên: <strong>1 người</strong></p>
+          <div class="card-schedule">
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+            <p><strong>K8</strong> <span class="divider-col"></span> 15/1-15/3</p>
+          </div>
+          <button class="btn-card">Xem chi tiết</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Small 3-column cards -->
+    <div class="course-grid-sm">
+
+      <div class="card">
+        <div class="card-img sm"></div>
+        <div class="card-body sm">
+          <h3>Adobe Photoshop</h3>
+          <p class="card-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae</p>
+          <button class="btn-card">Xem chi tiết</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img sm"></div>
+        <div class="card-body sm">
+          <h3>Adobe Illustrator</h3>
+          <p class="card-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae</p>
+          <button class="btn-card">Xem chi tiết</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img sm"></div>
+        <div class="card-body sm">
+          <h3>Figma</h3>
+          <p class="card-desc">Lorem ipsum consequat adipiscing et scelerisque magna velit ac congue nunc suspendisse vitae</p>
+          <button class="btn-card">Xem chi tiết</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+
+    <!-- Col 1: logo + contact -->
+    <div>
+      <span class="footer-logo-wordmark">SHAPE</span>
+      <span class="footer-logo-tag">SHAPELAB STUDIO</span>
+      <h4>Thông tin liên hệ</h4>
+      <p>
+        <strong>Địa chỉ:</strong> Tầng 6A, số 116 Trung Liệt,<br>
+        phường Trung Liệt, quận Đống Đa<br><br>
+        <strong>Email:</strong> hello@uxfoundation.vn<br><br>
+        <strong>Hotline:</strong> 090 628 2007 (Ms. Ngân)
+      </p>
+    </div>
+
+    <!-- Col 2: overview -->
+    <div class="footer-col">
+      <h4>Tổng quan</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Yêu cầu học viên</a>
+      <a href="#">Case Study</a>
+    </div>
+
+    <!-- Col 3: courses -->
+    <div class="footer-col">
+      <h4>Các khóa học</h4>
+      <a href="#">UI Foundation</a>
+      <a href="#">UX Foundation</a>
+      <a href="#">UX Psychology</a>
+      <a href="#">Data-Driven Design</a>
+      <a href="#">Automation</a>
+      <a href="#">Foundation</a>
+    </div>
+
+    <!-- Col 4: social -->
+    <div class="footer-col">
+      <h4>Mạng xã hội</h4>
+      <a href="#" class="social-item">
+        <span class="s-icon s-fb">f</span> Facebook
+      </a>
+      <a href="#" class="social-item">
+        <span class="s-icon s-li">in</span> Linkedin
+      </a>
+      <a href="#" class="social-item">
+        <span class="s-icon s-yt">▶</span> Youtube
+      </a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <span>Copyright © 2026 Shapelab. All Rights Reserved</span>
+    <a href="#">Điều khoản dịch vụ</a>
+  </div>
+</footer>
+
+<script>
+  // Header shadow on scroll
+  const header = document.getElementById('main-header');
+  window.addEventListener('scroll', () => {
+    header.style.boxShadow = window.scrollY > 8
+      ? '0 2px 24px rgba(0,0,0,.08)'
+      : 'none';
+  }, { passive: true });
+
+  // Prevent default on placeholder links
+  document.querySelectorAll('a[href="#"]').forEach(a =>
+    a.addEventListener('click', e => e.preventDefault())
+  );
+
+  // "Xem chi tiết" button ripple
+  document.querySelectorAll('.btn-card').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      Object.assign(ripple.style, {
+        position: 'absolute',
+        borderRadius: '50%',
+        transform: 'scale(0)',
+        animation: 'ripple .5s linear',
+        background: 'rgba(255,255,255,.4)',
+        width: '100px',
+        height: '100px',
+        left: (e.clientX - rect.left - 50) + 'px',
+        top: (e.clientY - rect.top - 50) + 'px',
+        pointerEvents: 'none'
+      });
+      this.style.position = 'relative';
+      this.style.overflow = 'hidden';
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+</script>
+
+<style>
+  @keyframes ripple {
+    to { transform: scale(3); opacity: 0; }
+  }
+</style>
+
+</body>
+</html>
